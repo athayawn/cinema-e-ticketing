@@ -37,47 +37,192 @@ const readline = __importStar(require("readline"));
 const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
 const MINIMAL_TICKET_DISCOUNT = 3;
 const DISCOUNT_PERCENTAGE = 0.1;
-console.log("─────⇾ JEMJEM CINEMAS ⇽─────");
-console.log(" ✷  CHOOSE YOUR MOVIE!  ✷");
-console.log("001 GODZILLA MINUS ZERO     |  09.45");
-console.log("002 TWILIGHT BREAKING DAWN  |  10.50");
-console.log("003 MIDSOMMAR               |  11.00");
-console.log("004 KUASA GELAP             |  11.35");
-console.log("005 TROLLS 2                |  12.00");
-console.log("─────────────────────────────");
-rl.question("Choose a film to watch! (1/2/3/4/5): ", (MovieNumber) => {
-    rl.question("How many tickets do you wish to buy?: ", (TicketQuantity) => {
-        rl.question("Studio selection (1 = Reguler / 2 = Premier / 3 = IMAX): ", (StudioSelection) => {
-            rl.question("Do you want to buy food and drinks? (Y/N): ", (FoodAndDrinks) => {
-                let MovieChoosen = "";
-                let ticketQuantity = parseInt(TicketQuantity);
-                let studioSelection = parseInt(StudioSelection);
-                let foodAndDrinks = FoodAndDrinks.toUpperCase();
-                let validationsuccess = true;
-                switch (MovieNumber) {
-                    case "1":
-                        MovieChoosen = "GODZILLA MINUS ZERO";
-                        break;
-                    case "2":
-                        MovieChoosen = "TWILIGHT BREAKING DAWN";
-                        break;
-                    case "3":
-                        MovieChoosen = "MIDSOMMAR";
-                        break;
-                    case "4":
-                        MovieChoosen = "KUASA GELAP";
-                        break;
-                    case "5":
-                        MovieChoosen = "TROLLS 2";
-                        break;
-                    default:
+const bookings = [];
+let nextBookingId = 1;
+const STUDIO_PRICES = {
+    1: { name: "Reguler", price: 40000 },
+    2: { name: "Premier", price: 75000 },
+    3: { name: "IMAX", price: 95000 },
+};
+// READ ALL BOOKINGS
+function DisplayAllBookings(data) {
+    if (data.length === 0) {
+        console.log("No bookings found.");
+        return;
+    }
+    console.log("─────⇾ ALL BOOKINGS ⇽─────");
+    data.forEach((booking) => {
+        console.log(`ID: ${booking.id}`);
+        console.log(`Movie: ${booking.movieTitle}`);
+        console.log(`Showtime: ${booking.showtime}`);
+        console.log(`Tickets: ${booking.ticketQuantity}`);
+        console.log(`Studio: ${booking.studioName}`);
+        console.log(`Food & Drinks: ${booking.foodAndDrinks ? "Yes" : "No"}`);
+        console.log(`Total Price: Rp ${booking.totalPrice.toLocaleString()}`);
+        console.log("─────────────────────────────");
+    });
+    console.log("-".repeat(80));
+    console.log(`Total bookings: ${data.length}`);
+}
+// READ ONLY ONE : FIND BY ID 
+function displayBookingById(data, id) {
+    const booking = data.find((b) => b.id === id);
+    if (!booking) {
+        console.log("Booking not found.");
+        return;
+    }
+    console.log("─────⇾ BOOKING DETAILS ⇽─────");
+    console.log(`Booking ID     : #${booking.id}`);
+    console.log(`Movie          : [${booking.movieCode}] ${booking.movieTitle}`);
+    console.log(`Showtime       : ${booking.showtime}`);
+    console.log(`Studio         : ${booking.studioName}`);
+    console.log(`Tickets        : ${booking.ticketQuantity}`);
+    console.log(`Food & Drinks  : ${booking.foodAndDrinks ? "Yes" : "No"}`);
+    console.log(`Total Price    : Rp${booking.totalPrice.toLocaleString("id-ID")}`);
+    console.log("──────────────────────────────");
+}
+function createBooking() {
+    console.log("─────⇾ JEMJEM CINEMAS ⇽─────");
+    console.log(" ✷  CHOOSE YOUR MOVIE!  ✷");
+    console.log("001 GODZILLA MINUS ZERO     |  09.45");
+    console.log("002 TWILIGHT BREAKING DAWN  |  10.50");
+    console.log("003 MIDSOMMAR               |  11.00");
+    console.log("004 KUASA GELAP             |  11.35");
+    console.log("005 TROLLS 2                |  12.00");
+    console.log("─────────────────────────────");
+    rl.question("Choose a film to watch! (1/2/3/4/5): ", (MovieNumber) => {
+        rl.question("How many tickets do you wish to buy?: ", (TicketQuantity) => {
+            rl.question("Studio selection (1 = Reguler / 2 = Premier / 3 = IMAX): ", (StudioSelection) => {
+                rl.question("Do you want to buy food and drinks? (Y/N): ", (FoodAndDrinks) => {
+                    const movieChoice = MovieNumber.trim();
+                    const ticketQuantity = Number(TicketQuantity.trim());
+                    const studioSelection = Number(StudioSelection.trim());
+                    const foodAndDrinksInput = FoodAndDrinks.trim().toUpperCase();
+                    let movieCode = "";
+                    let movieTitle = "";
+                    let showtime = "";
+                    let validationsuccess = true;
+                    switch (movieChoice) {
+                        case "1":
+                            movieCode = "001";
+                            movieTitle = "GODZILLA MINUS ZERO";
+                            showtime = "09.45";
+                            break;
+                        case "2":
+                            movieCode = "002";
+                            movieTitle = "TWILIGHT BREAKING DAWN";
+                            showtime = "10.50";
+                            break;
+                        case "3":
+                            movieCode = "003";
+                            movieTitle = "MIDSOMMAR";
+                            showtime = "11.00";
+                            break;
+                        case "4":
+                            movieCode = "004";
+                            movieTitle = "KUASA GELAP";
+                            showtime = "11.35";
+                            break;
+                        case "5":
+                            movieCode = "005";
+                            movieTitle = "TROLLS 2";
+                            showtime = "12.00";
+                            break;
+                        default:
+                            validationsuccess = false;
+                            console.log("Invalid movie choice. Please select 1 to 5.");
+                            break;
+                    }
+                    if (!Number.isInteger(ticketQuantity) || ticketQuantity <= 0) {
                         validationsuccess = false;
-                        console.log("Invalid movie choice.");
-                        break;
-                }
-                rl.close();
+                        console.log("Invalid ticket quantity. Enter a whole number greater than 0.");
+                    }
+                    const selectedStudio = STUDIO_PRICES[studioSelection];
+                    if (!selectedStudio) {
+                        validationsuccess = false;
+                        console.log("Invalid studio selection. Choose 1 (Reguler), 2 (Premier), or 3 (IMAX).");
+                    }
+                    if (foodAndDrinksInput !== "Y" && foodAndDrinksInput !== "N") {
+                        validationsuccess = false;
+                        console.log("Invalid food and drinks option. Enter Y or N.");
+                    }
+                    if (validationsuccess && selectedStudio) {
+                        const hasFoodAndDrinks = foodAndDrinksInput === "Y";
+                        const foodPricePerTicket = hasFoodAndDrinks ? 25000 : 0;
+                        const rawTotal = ticketQuantity * (selectedStudio.price + foodPricePerTicket);
+                        const discountAmount = ticketQuantity >= MINIMAL_TICKET_DISCOUNT ? rawTotal * DISCOUNT_PERCENTAGE : 0;
+                        const totalPrice = rawTotal - discountAmount;
+                        const newBooking = {
+                            id: nextBookingId++,
+                            movieCode,
+                            movieTitle,
+                            showtime,
+                            ticketQuantity,
+                            studioName: selectedStudio.name,
+                            foodAndDrinks: hasFoodAndDrinks,
+                            totalPrice,
+                        };
+                        bookings.push(newBooking);
+                        console.log("\n=== BOOKING CREATED SUCCESSFULLY ===");
+                        console.log(`Booking ID     : #${newBooking.id}`);
+                        console.log(`Movie          : [${newBooking.movieCode}] ${newBooking.movieTitle} (${newBooking.showtime})`);
+                        console.log(`Studio         : ${newBooking.studioName}`);
+                        console.log(`Tickets        : ${newBooking.ticketQuantity}`);
+                        console.log(`Food & Drinks  : ${newBooking.foodAndDrinks ? "Yes" : "No"}`);
+                        if (discountAmount > 0) {
+                            console.log(`Discount (10%) : -Rp${discountAmount.toLocaleString("id-ID")}`);
+                        }
+                        console.log(`Total Price    : Rp${newBooking.totalPrice.toLocaleString("id-ID")}`);
+                        console.log("====================================");
+                    }
+                    else {
+                        console.log("\nBooking failed due to invalid input. No record was created.");
+                    }
+                    showMenu();
+                });
             });
         });
     });
-});
+}
+function showMenu() {
+    console.log("\n─────⇾ JEMJEM CINEMAS ⇽─────");
+    console.log("1. Create booking");
+    console.log("2. View all bookings");
+    console.log("3. View booking by ID");
+    console.log("4. Exit");
+    rl.question("Choose a menu (1-4): ", (choice) => {
+        switch (choice.trim()) {
+            case "1":
+                createBooking();
+                break;
+            case "2":
+                DisplayAllBookings(bookings);
+                showMenu();
+                break;
+            case "3":
+                rl.question("Enter booking ID: ", (input) => {
+                    const id = Number(input.trim());
+                    if (!Number.isInteger(id) || id <= 0) {
+                        console.log("Invalid ID. Enter a whole number greater than 0.");
+                    }
+                    else {
+                        displayBookingById(bookings, id);
+                    }
+                    showMenu();
+                });
+                break;
+            case "4":
+                console.log("Thank you! Goodbye.");
+                rl.close();
+                break;
+            default:
+                console.log("Invalid menu choice. Please select 1 to 4.");
+                showMenu();
+                break;
+        }
+    });
+}
+// Start the program
+console.log("================================");
+showMenu();
 //# sourceMappingURL=index.js.map
