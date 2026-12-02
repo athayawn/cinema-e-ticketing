@@ -25,6 +25,48 @@ const STUDIO_PRICES: Record<number, { name: string; price: number }> = {
     3: { name: "IMAX", price: 95000 },
 };
 
+// READ ALL BOOKINGS
+function DisplayAllBookings(data: Booking[]): void {
+    if (data.length === 0) {
+        console.log("No bookings found.");
+        return;
+    }
+
+    console.log("─────⇾ ALL BOOKINGS ⇽─────");
+    data.forEach((booking) => {
+        console.log(`ID: ${booking.id}`);
+        console.log(`Movie: ${booking.movieTitle}`);
+        console.log(`Showtime: ${booking.showtime}`);
+        console.log(`Tickets: ${booking.ticketQuantity}`);
+        console.log(`Studio: ${booking.studioName}`);
+        console.log(`Food & Drinks: ${booking.foodAndDrinks ? "Yes" : "No"}`);
+        console.log(`Total Price: Rp ${booking.totalPrice.toLocaleString()}`);
+        console.log("─────────────────────────────");
+    });
+
+    console.log("-".repeat(80));
+    console.log(`Total bookings: ${data.length}`);
+}
+
+// READ ONLY ONE : FIND BY ID 
+function displayBookingById(data: Booking[], id: number): void {
+    const booking = data.find((b) => b.id === id);
+    if (!booking) {
+        console.log("Booking not found.");
+        return;
+    }
+    console.log("─────⇾ BOOKING DETAILS ⇽─────");
+    console.log(`Booking ID     : #${booking.id}`);
+    console.log(`Movie          : [${booking.movieCode}] ${booking.movieTitle}`);
+console.log(`Showtime       : ${booking.showtime}`);
+console.log(`Studio         : ${booking.studioName}`);
+console.log(`Tickets        : ${booking.ticketQuantity}`);
+console.log(`Food & Drinks  : ${booking.foodAndDrinks ? "Yes" : "No"}`);
+console.log(`Total Price    : Rp${booking.totalPrice.toLocaleString("id-ID")}`);
+console.log("──────────────────────────────");
+}
+
+function createBooking(): void {
 console.log("─────⇾ JEMJEM CINEMAS ⇽─────");
 console.log(" ✷  CHOOSE YOUR MOVIE!  ✷");
 console.log("001 GODZILLA MINUS ZERO     |  09.45");
@@ -132,8 +174,50 @@ rl.question("Choose a film to watch! (1/2/3/4/5): ", (MovieNumber: string) => {
                     console.log("\nBooking failed due to invalid input. No record was created.");
                 }
 
-                rl.close();
             });
         });
     });
 });
+}
+
+function showMenu(): void {
+    console.log("\n─────⇾ JEMJEM CINEMAS ⇽─────");
+    console.log("1. Create booking");
+    console.log("2. View all bookings");
+    console.log("3. View booking by ID");
+    console.log("4. Exit");
+
+    rl.question("Choose a menu (1-4): ", (choice: string) => {
+        switch (choice.trim()) {
+            case "1":
+                createBooking();
+                break;
+            case "2":
+                DisplayAllBookings(bookings);
+                showMenu();
+                break;
+            case "3":
+                rl.question("Enter booking ID: ", (input: string) => {
+                    const id: number = Number(input.trim());
+                    if (!Number.isInteger(id) || id <= 0) {
+                        console.log("Invalid ID. Enter a whole number greater than 0.");
+                    } else {
+                        displayBookingById(bookings, id);
+                    }
+                    showMenu();
+                });
+                break;
+            case "4":
+                console.log("Thank you! Goodbye.");
+                rl.close();
+                break;
+            default:
+                console.log("Invalid menu choice. Please select 1 to 4.");
+                showMenu();
+                break;
+        }
+    });
+}
+
+// Start the program
+showMenu();
