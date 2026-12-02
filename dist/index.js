@@ -178,6 +178,7 @@ function createBooking() {
                     else {
                         console.log("\nBooking failed due to invalid input. No record was created.");
                     }
+                    showMenu();
                 });
             });
         });
@@ -222,5 +223,6 @@ function showMenu() {
     });
 }
 // Start the program
+console.log("================================");
 showMenu();
 //# sourceMappingURL=index.js.map

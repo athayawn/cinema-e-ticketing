@@ -174,6 +174,7 @@ rl.question("Choose a film to watch! (1/2/3/4/5): ", (MovieNumber: string) => {
                     console.log("\nBooking failed due to invalid input. No record was created.");
                 }
 
+                showMenu();
             });
         });
     });
@@ -220,4 +221,6 @@ function showMenu(): void {
 }
 
 // Start the program
+console.log("================================");
+
 showMenu();
