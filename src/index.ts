@@ -187,7 +187,8 @@ function showMenu(): void {
     console.log("2. View all bookings");
     console.log("3. Update booking by ID");
     console.log("4. View booking by ID");
-    console.log("5. Exit");
+    console.log("5. Delete booking by ID");
+    console.log("6. Exit");
 
     rl.question("Choose a menu (1-6): ", (choice: string) => {
         switch (choice.trim()) {
