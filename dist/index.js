@@ -188,9 +188,10 @@ function showMenu() {
     console.log("\n─────⇾ JEMJEM CINEMAS ⇽─────");
     console.log("1. Create booking");
     console.log("2. View all bookings");
-    console.log("3. View booking by ID");
-    console.log("4. Exit");
-    rl.question("Choose a menu (1-4): ", (choice) => {
+    console.log("3. Update booking by ID");
+    console.log("4. View booking by ID");
+    console.log("5. Exit");
+    rl.question("Choose a menu (1-5): ", (choice) => {
         switch (choice.trim()) {
             case "1":
                 createBooking();
@@ -204,6 +205,19 @@ function showMenu() {
                     const id = Number(input.trim());
                     if (!Number.isInteger(id) || id <= 0) {
                         console.log("Invalid ID. Enter a whole number greater than 0.");
+                        showMenu();
+                    }
+                    else {
+                        updateBooking(id);
+                    }
+                });
+                break;
+            case "4":
+                rl.question("Enter booking ID: ", (input) => {
+                    const id = Number(input.trim());
+                    if (!Number.isInteger(id) || id <= 0) {
+                        console.log("Invalid ID. Enter a whole number greater than 0.");
+                        showMenu();
                     }
                     else {
                         displayBookingById(bookings, id);
@@ -211,12 +225,12 @@ function showMenu() {
                     showMenu();
                 });
                 break;
-            case "4":
+            case "5":
                 console.log("Thank you! Goodbye.");
                 rl.close();
                 break;
             default:
-                console.log("Invalid menu choice. Please select 1 to 4.");
+                console.log("Invalid menu choice. Please select 1 to 5.");
                 showMenu();
                 break;
         }
@@ -225,4 +239,59 @@ function showMenu() {
 // Start the program
 console.log("================================");
 showMenu();
+function updateBooking(id) {
+    const bookingIndex = bookings.findIndex(booking => booking.id === id);
+    if (bookingIndex === -1) {
+        console.log("Booking ID not found!");
+        showMenu();
+        return;
+    }
+    const oldBooking = bookings[bookingIndex];
+    if (!oldBooking) {
+        console.log("Booking ID not found!");
+        showMenu();
+        return;
+    }
+    console.log("\n===== CURRENT BOOKING DATA =====");
+    console.log(`Booking ID: #${oldBooking.id}`);
+    console.log(`Movie: [${oldBooking.movieCode}] ${oldBooking.movieTitle}`);
+    console.log(`Ticket Quantity: ${oldBooking.ticketQuantity}`);
+    console.log(`Studio: ${oldBooking.studioName}`);
+    console.log(`Food & Drinks: ${oldBooking.foodAndDrinks ? "Yes" : "No"}`);
+    console.log(`Total Price: Rp${oldBooking.totalPrice.toLocaleString("id-ID")}`);
+    console.log("\nEnter new values (press Enter to skip):");
+    rl.question("New ticket quantity: ", (input) => {
+        if (input.trim() !== "") {
+            const quantity = Number(input);
+            if (!Number.isInteger(quantity) || quantity <= 0) {
+                console.log("Invalid ticket quantity. Enter a whole number greater than 0.");
+                showMenu();
+                return;
+            }
+            oldBooking.ticketQuantity = quantity;
+        }
+        const selectedStudio = Object.values(STUDIO_PRICES).find(studio => studio.name === oldBooking.studioName);
+        if (!selectedStudio) {
+            console.log("Studio price not found!");
+            showMenu();
+            return;
+        }
+        const foodPricePerTicket = oldBooking.foodAndDrinks ? 25000 : 0;
+        const rawTotal = oldBooking.ticketQuantity *
+            (selectedStudio.price + foodPricePerTicket);
+        const discountAmount = oldBooking.ticketQuantity >= MINIMAL_TICKET_DISCOUNT
+            ? rawTotal * DISCOUNT_PERCENTAGE
+            : 0;
+        oldBooking.totalPrice = rawTotal - discountAmount;
+        console.log("\n===== BOOKING UPDATED SUCCESSFULLY =====");
+        console.log(`Booking ID: #${oldBooking.id}`);
+        console.log(`Movie: [${oldBooking.movieCode}] ${oldBooking.movieTitle}`);
+        console.log(`Ticket Quantity: ${oldBooking.ticketQuantity}`);
+        console.log(`Studio: ${oldBooking.studioName}`);
+        console.log(`Food & Drinks: ${oldBooking.foodAndDrinks ? "Yes" : "No"}`);
+        console.log(`Total Price: Rp${oldBooking.totalPrice.toLocaleString("id-ID")}`);
+        console.log(`New Total Price: Rp${oldBooking.totalPrice.toLocaleString("id-ID")}`);
+        showMenu();
+    });
+}
 //# sourceMappingURL=index.js.map

@@ -185,10 +185,11 @@ function showMenu(): void {
     console.log("\n─────⇾ JEMJEM CINEMAS ⇽─────");
     console.log("1. Create booking");
     console.log("2. View all bookings");
-    console.log("3. View booking by ID");
-    console.log("4. Exit");
+    console.log("3. Update booking by ID");
+    console.log("4. View booking by ID");
+    console.log("5. Exit");
 
-    rl.question("Choose a menu (1-4): ", (choice: string) => {
+    rl.question("Choose a menu (1-6): ", (choice: string) => {
         switch (choice.trim()) {
             case "1":
                 createBooking();
@@ -202,18 +203,45 @@ function showMenu(): void {
                     const id: number = Number(input.trim());
                     if (!Number.isInteger(id) || id <= 0) {
                         console.log("Invalid ID. Enter a whole number greater than 0.");
+                        showMenu();
+                    } else {
+                        updateBooking(id);
+                    }
+                });
+                break;
+            case "4":
+                rl.question("Enter booking ID: ", (input: string) => {
+                    const id: number = Number(input.trim());
+                    if (!Number.isInteger(id) || id <= 0) {
+                        console.log("Invalid ID. Enter a whole number greater than 0.");
                     } else {
                         displayBookingById(bookings, id);
                     }
                     showMenu();
                 });
                 break;
-            case "4":
+            case "5":
+                if (bookings.length === 0) {
+                    console.log("No bookings to delete. The booking list is empty.");
+                    showMenu();
+                    break;
+                }
+                rl.question("Enter booking ID to delete: ", (input: string) => {
+                    const id: number = Number(input.trim());
+                    if (!Number.isInteger(id) || id <= 0) {
+                        console.log("Invalid ID. Enter a whole number greater than 0.");
+                        showMenu();
+                    } else {
+                        deleteBooking(id);
+                    }
+                });
+                break;
+            case "6":
                 console.log("Thank you! Goodbye.");
                 rl.close();
                 break;
             default:
-                console.log("Invalid menu choice. Please select 1 to 4.");
+                console.log("Invalid menu choice. Please select 1 to 6.");
                 showMenu();
                 break;
         }
@@ -224,3 +252,124 @@ function showMenu(): void {
 console.log("================================");
 
 showMenu();
+
+function updateBooking(id: number): void {
+    const bookingIndex = bookings.findIndex(
+        booking => booking.id === id
+    );
+
+    if (bookingIndex === -1) {
+        console.log("Booking ID not found!");
+        showMenu();
+        return;
+    }
+
+    const oldBooking = bookings[bookingIndex];
+
+    if (!oldBooking) {
+        console.log("Booking ID not found!");
+        showMenu();
+        return;
+    }
+
+    console.log("\n===== CURRENT BOOKING DATA =====");
+    console.log(`Booking ID: #${oldBooking.id}`);
+    console.log(`Movie: [${oldBooking.movieCode}] ${oldBooking.movieTitle}`);
+    console.log(`Ticket Quantity: ${oldBooking.ticketQuantity}`);
+    console.log(`Studio: ${oldBooking.studioName}`);
+    console.log(`Food & Drinks: ${oldBooking.foodAndDrinks ? "Yes" : "No"}`);
+    console.log(`Total Price: Rp${oldBooking.totalPrice.toLocaleString("id-ID")}`);
+
+    console.log("\nEnter new values (press Enter to skip):");
+
+    rl.question("New ticket quantity: ", (input: string) => {
+
+        if (input.trim() !== "") {
+            const quantity = Number(input);
+
+            if (!Number.isInteger(quantity) || quantity <= 0) {
+                console.log(
+                    "Invalid ticket quantity. Enter a whole number greater than 0."
+                );
+                showMenu();
+                return;
+        }
+
+        oldBooking.ticketQuantity = quantity;
+
+    }
+
+    const selectedStudio = Object.values(STUDIO_PRICES).find(
+        studio => studio.name === oldBooking.studioName
+    );
+
+    if (!selectedStudio) {
+        console.log("Studio price not found!");
+        showMenu();
+        return;
+    }
+
+    const foodPricePerTicket = oldBooking.foodAndDrinks ? 25000 : 0;
+
+    const rawTotal = oldBooking.ticketQuantity *
+        (selectedStudio.price + foodPricePerTicket);
+
+    const discountAmount =
+        oldBooking.ticketQuantity >= MINIMAL_TICKET_DISCOUNT
+            ? rawTotal * DISCOUNT_PERCENTAGE
+            : 0;
+
+    oldBooking.totalPrice = rawTotal - discountAmount
+
+    console.log("\n===== BOOKING UPDATED SUCCESSFULLY =====");
+    console.log(`Booking ID: #${oldBooking.id}`);
+    console.log(`Movie: [${oldBooking.movieCode}] ${oldBooking.movieTitle}`);
+    console.log(`Ticket Quantity: ${oldBooking.ticketQuantity}`);
+    console.log(`Studio: ${oldBooking.studioName}`);
+    console.log(`Food & Drinks: ${oldBooking.foodAndDrinks ? "Yes" : "No"}`);
+    console.log(`Total Price: Rp${oldBooking.totalPrice.toLocaleString("id-ID")}`);
+    console.log(
+        `New Total Price: Rp${oldBooking.totalPrice.toLocaleString("id-ID")}`
+    );
+
+    showMenu();
+    });
+}
+
+function deleteBooking(id: number): void {
+    const index = bookings.findIndex((b) => b.id === id);
+
+    if (index === -1) {
+        console.log(`Booking ID #${id} not found.`);
+        showMenu();
+        return;
+    }
+
+    const booking = bookings[index];
+    if (!booking) {
+        console.log(`Booking ID #${id} not found.`);
+        showMenu();
+        return;
+    }
+
+    console.log("\n===== BOOKING TO DELETE =====");
+    console.log(`Booking ID : #${booking.id}`);
+    console.log(`Movie      : [${booking.movieCode}] ${booking.movieTitle}`);
+    console.log(`Tickets    : ${booking.ticketQuantity}`);
+    console.log(`Total Price: Rp${booking.totalPrice.toLocaleString("id-ID")}`);
+
+    rl.question("Are you sure you want to delete this booking? (Y/N): ", (answer: string) => {
+        const confirm = answer.trim().toUpperCase();
+
+        if (confirm === "Y") {
+            bookings.splice(index, 1);
+            console.log(`Booking #${id} deleted successfully. Remaining bookings: ${bookings.length}`);
+        } else if (confirm === "N") {
+            console.log("Deletion cancelled.");
+        } else {
+            console.log("Invalid input. Deletion cancelled.");
+        }
+
+        showMenu();
+    });
+}
