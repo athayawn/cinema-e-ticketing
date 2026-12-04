@@ -189,7 +189,7 @@ function showMenu(): void {
     console.log("4. View booking by ID");
     console.log("5. Exit");
 
-    rl.question("Choose a menu (1-5): ", (choice: string) => {
+    rl.question("Choose a menu (1-6): ", (choice: string) => {
         switch (choice.trim()) {
             case "1":
                 createBooking();
@@ -214,7 +214,6 @@ function showMenu(): void {
                     const id: number = Number(input.trim());
                     if (!Number.isInteger(id) || id <= 0) {
                         console.log("Invalid ID. Enter a whole number greater than 0.");
-                        showMenu();
                     } else {
                         displayBookingById(bookings, id);
                     }
@@ -222,11 +221,27 @@ function showMenu(): void {
                 });
                 break;
             case "5":
+                if (bookings.length === 0) {
+                    console.log("No bookings to delete. The booking list is empty.");
+                    showMenu();
+                    break;
+                }
+                rl.question("Enter booking ID to delete: ", (input: string) => {
+                    const id: number = Number(input.trim());
+                    if (!Number.isInteger(id) || id <= 0) {
+                        console.log("Invalid ID. Enter a whole number greater than 0.");
+                        showMenu();
+                    } else {
+                        deleteBooking(id);
+                    }
+                });
+                break;
+            case "6":
                 console.log("Thank you! Goodbye.");
                 rl.close();
                 break;
             default:
-                console.log("Invalid menu choice. Please select 1 to 5.");
+                console.log("Invalid menu choice. Please select 1 to 6.");
                 showMenu();
                 break;
         }
@@ -318,5 +333,43 @@ function updateBooking(id: number): void {
     );
 
     showMenu();
+    });
+}
+
+function deleteBooking(id: number): void {
+    const index = bookings.findIndex((b) => b.id === id);
+
+    if (index === -1) {
+        console.log(`Booking ID #${id} not found.`);
+        showMenu();
+        return;
+    }
+
+    const booking = bookings[index];
+    if (!booking) {
+        console.log(`Booking ID #${id} not found.`);
+        showMenu();
+        return;
+    }
+
+    console.log("\n===== BOOKING TO DELETE =====");
+    console.log(`Booking ID : #${booking.id}`);
+    console.log(`Movie      : [${booking.movieCode}] ${booking.movieTitle}`);
+    console.log(`Tickets    : ${booking.ticketQuantity}`);
+    console.log(`Total Price: Rp${booking.totalPrice.toLocaleString("id-ID")}`);
+
+    rl.question("Are you sure you want to delete this booking? (Y/N): ", (answer: string) => {
+        const confirm = answer.trim().toUpperCase();
+
+        if (confirm === "Y") {
+            bookings.splice(index, 1);
+            console.log(`Booking #${id} deleted successfully. Remaining bookings: ${bookings.length}`);
+        } else if (confirm === "N") {
+            console.log("Deletion cancelled.");
+        } else {
+            console.log("Invalid input. Deletion cancelled.");
+        }
+
+        showMenu();
     });
 }
